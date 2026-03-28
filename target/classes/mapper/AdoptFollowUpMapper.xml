@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.animal.mapper.AdoptFollowUpMapper">
+
+    <!-- 根据领养申请ID查询回访记录 -->
+    <select id="selectByApplyId" resultType="com.example.animal.entity.AdoptFollowUp">
+        SELECT * FROM adopt_follow_up 
+        WHERE adopt_apply_id = #{adoptApplyId} 
+        ORDER BY scheduled_date ASC
+    </select>
+
+    <!-- 查询待回访列表（按计划日期排序） -->
+    <select id="selectPendingFollowUps" resultType="com.example.animal.entity.AdoptFollowUp">
+        SELECT * FROM adopt_follow_up 
+        WHERE follow_up_status = 'PENDING' 
+        AND scheduled_date >= CURDATE()
+        ORDER BY scheduled_date ASC
+    </select>
+
+    <!-- 查询逾期未回访列表 -->
+    <select id="selectOverdueFollowUps" resultType="com.example.animal.entity.AdoptFollowUp">
+        SELECT * FROM adopt_follow_up 
+        WHERE follow_up_status = 'PENDING' 
+        AND scheduled_date &lt; CURDATE()
+        ORDER BY scheduled_date ASC
+    </select>
+
+    <!-- 根据动物ID查询所有回访记录 -->
+    <select id="selectByAnimalId" resultType="com.example.animal.entity.AdoptFollowUp">
+        SELECT * FROM adopt_follow_up 
+        WHERE animal_id = #{animalId} 
+        ORDER BY scheduled_date DESC
+    </select>
+
+</mapper>

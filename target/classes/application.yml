@@ -1,0 +1,39 @@
+spring:
+  datasource:
+    url: jdbc:mysql://localhost:3306/campus_animal_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai
+    username: ygc
+    password: Admin123
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  # 视图解析器（JSP）- 原有配置正确，保留
+  mvc:
+    view:
+      prefix: /WEB-INF/jsp/
+      suffix: .jsp
+    # 新增：解决JSP静态资源（CSS/JS/图片）加载问题
+    static-path-pattern: /static/**
+  # 静态资源（CSS/JS/图片）- 修复原有格式，补充文件上传临时目录
+  thymeleaf:
+    enabled: false
+  web:
+    resources:
+      static-locations: classpath:/static/
+    # 新增：文件上传配置（适配新增动物的照片上传）
+    multipart:
+      max-file-size: 10MB  # 单个文件最大10MB
+      max-request-size: 20MB # 单次请求最大20MB
+      enabled: true
+
+# MyBatis + MyBatis-Plus 配置（合并，避免冲突）
+mybatis-plus:
+  mapper-locations: classpath:mapper/*.xml # 统一用MyBatis-Plus的配置，覆盖MyBatis
+  type-aliases-package: com.example.animal.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl # 打印SQL到控制台（可选）
+
+# 日志配置（修复原有格式错误，精简必要项）
+logging:
+  level:
+    org.springframework.web.servlet.DispatcherServlet: DEBUG # 打印请求处理日志
+    com.example.animal.mapper: DEBUG # 打印MyBatis SQL日志
+    root: INFO # 根日志级别，避免日志过多

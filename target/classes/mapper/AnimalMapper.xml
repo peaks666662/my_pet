@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 命名空间必须与 AnimalMapper 接口全路径一致 -->
+<mapper namespace="com.example.animal.mapper.AnimalMapper">
+
+    <!-- 1. 基础查询结果集映射（补充photo_path、remark字段，匹配数据库） -->
+    <resultMap id="AnimalResultMap" type="com.example.animal.entity.Animal">
+        <id column="id" property="id"/>
+        <result column="animal_name" property="animalName"/>
+        <result column="animal_type" property="animalType"/>
+        <result column="breed" property="breed"/>
+        <result column="age" property="age"/>
+        <result column="gender" property="gender"/>
+        <result column="sterilization_status" property="sterilizationStatus"/>
+        <result column="vaccine_status" property="vaccineStatus"/>
+        <result column="health_status" property="healthStatus"/>
+        <result column="station_id" property="stationId"/>
+        <result column="adopt_status" property="adoptStatus"/>
+        <result column="description" property="description"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="adoption_status" property="adoptionStatus"/> <!-- 关键映射 -->
+        <!-- 补充数据库中存在的照片路径、备注字段映射 -->
+        <result column="photo_path" property="photoPath"/>
+        <result column="remark" property="remark"/>
+    </resultMap>
+
+    <!-- 2. 供 selectAll() 调用：查询所有动物 -->
+    <select id="selectAll" resultMap="AnimalResultMap">
+        SELECT * FROM animal ORDER BY create_time DESC
+    </select>
+
+    <!-- 3. 供 selectById() 调用：根据ID查询动物 -->
+    <select id="selectById" parameterType="Integer" resultMap="AnimalResultMap">
+        SELECT * FROM animal WHERE id = #{id}
+    </select>
+
+    <!-- 4. 供 selectByFilter() 调用：按条件筛选动物 -->
+    <select id="selectByFilter" resultMap="AnimalResultMap">
+        SELECT * FROM animal
+        <where>
+            <if test="keyword != null and keyword != ''">
+                AND (animal_name LIKE CONCAT('%', #{keyword}, '%')
+                OR animal_type LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="type != null and type != ''">
+                AND animal_type = #{type}
+            </if>
+            <if test="status != null and status != ''">
+                AND adopt_status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 5. 供 listByFilter() 调用：实现筛选逻辑（与selectByFilter逻辑一致） -->
+    <select id="listByFilter" resultMap="AnimalResultMap">
+        SELECT * FROM animal
+        <where>
+            <!-- 匹配Mapper接口的@Param("keyword")参数 -->
+            <if test="keyword != null and keyword != ''">
+                AND (animal_name LIKE CONCAT('%', #{keyword}, '%')
+                OR animal_type LIKE CONCAT('%', #{keyword}, '%'))
+            </if>
+            <if test="type != null and type != ''">
+                AND animal_type = #{type}
+            </if>
+            <if test="status != null and status != ''">
+                AND adopt_status = #{status}
+            </if>
+        </where>
+        ORDER BY create_time DESC
+    </select>
+
+    <!-- 6. 供 countTotal() 调用：统计总动物数 -->
+    <select id="countTotal" resultType="int">
+        SELECT COUNT(*) FROM animal
+    </select>
+
+    <!-- 7. 供 countByAdoptStatus() 调用：按领养状态统计 -->
+    <select id="countByAdoptStatus" parameterType="String" resultType="int">
+        SELECT COUNT(*) FROM animal WHERE adopt_status = #{status}
+    </select>
+
+    <!-- 8. 新增：供 insert() 调用（解决保存失败核心，用adopt_status，匹配实体类） -->
+    <insert id="insert" parameterType="com.example.animal.entity.Animal">
+        INSERT INTO animal (
+            animal_name, animal_type, breed, age, gender,
+            sterilization_status, vaccine_status, health_status,
+            station_id, adopt_status, description, photo_path, remark,
+        <if test="remark != null and remark != ''">, remark</if>
+            create_time, update_time
+        ) VALUES (
+                     #{animalName}, #{animalType}, #{breed}, #{age}, #{gender},
+                     #{sterilizationStatus}, #{vaccineStatus}, #{healthStatus},
+                     #{stationId}, #{adoptStatus}, #{description}, #{photoPath}, #{remark},
+                     NOW(), NOW()
+                 )
+    </insert>
+
+    <!-- 10. 新增：供 deleteById() 调用（匹配前端删除按钮功能） -->
+    <delete id="deleteById" parameterType="Integer">
+        DELETE FROM animal WHERE id = #{id}
+    </delete>
+
+</mapper>

@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.animal.mapper.AdoptApplyMapper">
+
+    <!-- 新增申请 -->
+    <insert id="insert" parameterType="com.example.animal.entity.AdoptApply" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO adopt_apply (
+            user_id, animal_id, applicant_name, student_id, contact_phone, contact_wechat,
+            address, adopt_commitment, apply_reason, apply_status, apply_time
+        ) VALUES (
+            #{userId}, #{animalId}, #{applicantName}, #{studentId}, #{contactPhone}, #{contactWechat},
+            #{address}, #{adoptCommitment}, #{applyReason}, #{applyStatus}, #{applyTime}
+        )
+    </insert>
+
+
+    <!-- 按用户ID查询申请 -->
+    <select id="selectByUserId" parameterType="Long" resultType="com.example.animal.entity.AdoptApply">
+        SELECT * FROM adopt_apply WHERE user_id = #{userId} ORDER BY apply_time DESC
+    </select>
+
+    <!-- 更新申请状态 -->
+    <update id="updateApplyStatus" parameterType="com.example.animal.entity.AdoptApply">
+        UPDATE adopt_apply
+        SET apply_status = #{applyStatus}, 
+            review_opinion = #{reviewOpinion}, 
+            reviewer_id = #{reviewerId},
+            review_time = #{reviewTime}
+        WHERE id = #{id}
+    </update>
+    
+    <!-- 查询所有申请（带关联信息） -->
+    <select id="selectAllWithDetail" resultMap="applyDetailResultMap">
+        SELECT a.*, 
+               u.username as user_username, u.phone as user_phone,
+               an.animal_name, an.animal_type, an.breed, an.photo_path
+        FROM adopt_apply a
+        LEFT JOIN user u ON a.user_id = u.id
+        LEFT JOIN animal an ON a.animal_id = an.id
+        ORDER BY a.apply_time DESC
+    </select>
+
+
+    <!-- 查询申请详情（带关联信息） -->
+    <select id="selectDetailById" resultMap="applyDetailResultMap">
+        SELECT a.*, 
+               u.username as user_username, u.phone as user_phone,
+               an.animal_name, an.animal_type, an.breed, an.photo_path
+        FROM adopt_apply a
+        LEFT JOIN user u ON a.user_id = u.id
+        LEFT JOIN animal an ON a.animal_id = an.id
+        WHERE a.id = #{id}
+    </select>
+    
+    <!-- 根据动物ID查询申请 -->
+    <select id="selectByAnimalId" resultType="com.example.animal.entity.AdoptApply">
+        SELECT * FROM adopt_apply WHERE animal_id = #{animalId} ORDER BY apply_time DESC
+    </select>
+    
+    <!-- 根据状态查询申请 -->
+    <select id="selectByStatus" resultType="com.example.animal.entity.AdoptApply">
+        SELECT * FROM adopt_apply WHERE apply_status = #{status} ORDER BY apply_time DESC
+    </select>
+    
+    <!-- 结果映射 -->
+    <resultMap id="applyDetailResultMap" type="com.example.animal.entity.AdoptApply">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="animalId" column="animal_id"/>
+        <result property="applicantName" column="applicant_name"/>
+        <result property="studentId" column="student_id"/>
+        <result property="contactPhone" column="contact_phone"/>
+        <result property="contactWechat" column="contact_wechat"/>
+        <result property="address" column="address"/>
+        <result property="adoptCommitment" column="adopt_commitment"/>
+        <result property="applyReason" column="apply_reason"/>
+        <result property="applyStatus" column="apply_status"/>
+        <result property="reviewOpinion" column="review_opinion"/>
+        <result property="reviewerId" column="reviewer_id"/>
+        <result property="applyTime" column="apply_time"/>
+        <result property="reviewTime" column="review_time"/>
+
+        <association property="user" javaType="com.example.animal.entity.User">
+            <result property="username" column="user_username"/>
+            <result property="phone" column="user_phone"/>
+        </association>
+        <association property="animal" javaType="com.example.animal.entity.Animal">
+            <result property="animalName" column="animal_name"/>
+            <result property="animalType" column="animal_type"/>
+            <result property="breed" column="breed"/>
+            <result property="photoPath" column="photo_path"/>
+        </association>
+    </resultMap>
+</mapper>

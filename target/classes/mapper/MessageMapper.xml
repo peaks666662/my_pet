@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 命名空间必须与 MessageMapper 接口全路径一致 -->
+<mapper namespace="com.example.animal.mapper.MessageMapper">
+
+    <!-- 新增消息：修正字段名 user.id → user_id（数据库字段用下划线分隔） -->
+    <insert id="insert" parameterType="com.example.animal.entity.Message">
+        INSERT INTO message (user_id, content, is_read, create_time)
+        VALUES (#{userId}, #{content}, #{isRead}, #{createTime})
+    </insert>
+
+    <!-- 统计未读消息：修正 user.id → user_id -->
+    <select id="countUnread" parameterType="Integer" resultType="int">
+        SELECT COUNT(*) FROM message
+        WHERE user_id = #{userId} AND is_read = 0
+    </select>
+
+    <!-- 查询用户消息列表：修正 user.id → user_id，补充排序 -->
+    <select id="selectByUserId" parameterType="Integer" resultType="com.example.animal.entity.Message">
+        SELECT * FROM message
+        WHERE user_id = #{userId}
+        ORDER BY create_time DESC  <!-- 按时间倒序，最新消息在前 -->
+    </select>
+
+    <!-- 新增：更新消息为已读（之前遗漏的方法） -->
+    <update id="updateReadStatus">
+        UPDATE message
+        SET is_read = #{isRead}
+        WHERE id = #{id}
+    </update>
+    <update id="updateStatusById"></update>
+
+</mapper>

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<!-- 命名空间必须与RescueStationMapper接口全路径一致 -->
+<mapper namespace="com.example.animal.mapper.RescueStationMapper">
+
+    <!-- 1. 补充selectAll方法的SQL（查询所有救助站） -->
+    <select id="selectAll" resultType="com.example.animal.entity.RescueStation">
+        SELECT * FROM rescue_station ORDER BY id DESC
+    </select>
+
+    <!-- 2. 补充selectById方法的SQL（根据ID查询救助站） -->
+    <select id="selectById" parameterType="Integer" resultType="com.example.animal.entity.RescueStation">
+        SELECT * FROM rescue_station WHERE id = #{id}
+    </select>
+
+</mapper>

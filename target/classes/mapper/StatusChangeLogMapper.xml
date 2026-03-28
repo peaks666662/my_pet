@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.animal.mapper.StatusChangeLogMapper">
+
+    <!-- 根据动物ID查询所有变更日志 -->
+    <select id="selectByAnimalId" resultType="com.example.animal.entity.StatusChangeLog">
+        SELECT * FROM status_change_log 
+        WHERE animal_id = #{animalId} 
+        ORDER BY change_time DESC
+    </select>
+
+    <!-- 根据变更类型查询 -->
+    <select id="selectByChangeType" resultType="com.example.animal.entity.StatusChangeLog">
+        SELECT * FROM status_change_log 
+        WHERE animal_id = #{animalId} 
+        AND change_type = #{changeType}
+        ORDER BY change_time DESC
+    </select>
+
+    <!-- 根据操作人查询 -->
+    <select id="selectByOperatorId" resultType="com.example.animal.entity.StatusChangeLog">
+        SELECT * FROM status_change_log 
+        WHERE operator_id = #{operatorId}
+        ORDER BY change_time DESC
+    </select>
+
+    <!-- 分页查询所有日志 -->
+    <select id="selectAllWithPage" resultType="com.example.animal.entity.StatusChangeLog">
+        SELECT * FROM status_change_log 
+        ORDER BY change_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+</mapper>

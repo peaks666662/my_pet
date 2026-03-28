@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.animal.mapper.UserMapper">
+    <!-- 根据用户名查询用户 -->
+    <!-- 确保表名、字段名和数据库一致（比如数据库表名是user，字段是username/password） -->
+    <!-- 修改后（补充role/user_role字段，根据你的数据库列名选） -->
+    <select id="selectByUsername" resultType="com.example.animal.entity.User">
+        SELECT
+        id,
+        username,
+        password,
+        role,          <!-- 数据库里jjj的role列是super_admin -->
+        user_role      <!-- 若User实体的userRole映射的是user_role列，也加上 -->
+        FROM user
+        WHERE username = #{username}
+    </select>
+    <select id="selectByPhone" resultType="com.example.animal.entity.User"></select>
+
+    <!-- 新增用户 -->
+    <!-- SQL的id必须是insertUser（和接口方法名对应） -->
+    <insert id="insertUser" parameterType="com.example.animal.entity.User">
+        INSERT INTO user (user_role, student_id, username, password, phone, wechat, station_id)
+        VALUES (#{userRole}, #{studentId}, #{username}, #{password}, #{phone}, #{wechat}, #{stationId})
+    </insert>
+</mapper>

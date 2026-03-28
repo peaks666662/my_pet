@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="com.example.animal.mapper.AdoptAgreementMapper">
+
+    <!-- 根据领养申请ID查询协议 -->
+    <select id="selectByApplyId" resultType="com.example.animal.entity.AdoptAgreement">
+        SELECT * FROM adopt_agreement WHERE adopt_apply_id = #{adoptApplyId}
+    </select>
+
+    <!-- 根据协议编号查询 -->
+    <select id="selectByAgreementNo" resultType="com.example.animal.entity.AdoptAgreement">
+        SELECT * FROM adopt_agreement WHERE agreement_no = #{agreementNo}
+    </select>
+    
+    <!-- 生成协议编号 -->
+    <select id="generateAgreementNo" resultType="java.lang.String">
+        SELECT CONCAT('AGR', DATE_FORMAT(NOW(), '%Y%m'), LPAD(IFNULL(MAX(SUBSTRING(agreement_no, 10)), 0) + 1, 4, '0')) 
+        FROM adopt_agreement 
+        WHERE agreement_no LIKE CONCAT('AGR', DATE_FORMAT(NOW(), '%Y%m'), '%')
+    </select>
+
+</mapper>
